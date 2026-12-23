@@ -428,7 +428,7 @@ gl_FragColor=vec4(col,1);}`;
 
   /* ───────── 명단 ─────────
      API가 있으면 학원 구글 시트로 모으고, 없으면 이 기기에만 저장 */
-  const API = '';
+  const API = 'https://script.google.com/macros/s/AKfycbwUYK94rine2WzvbJowDc-sHiluyZw1Oeuxb8qW8RoVcjmAbNsFvLdHN4zJ4thjAgxuCA/exec';
   const call = async b => { const c = window.AbortController && new AbortController(), t = c && setTimeout(() => c.abort(), 25000); try { return await (await fetch(API, { method: 'POST', body: JSON.stringify(b), signal: c ? c.signal : undefined })).json(); } finally { clearTimeout(t); } };
   const Book = {
     get(k, d) { try { return JSON.parse(localStorage.getItem('hifive-art-' + k)) || d; } catch (e) { return d; } },
@@ -500,13 +500,11 @@ h1 span{display:block;overflow:hidden;padding-bottom:.06em}h1 b{display:block;fo
 .s{position:relative;height:calc(var(--c)*2);margin-bottom:var(--g);border-radius:calc(var(--c)*.07);overflow:hidden;background:var(--card)}
 .s>img,.s>svg{height:100%;object-fit:cover}
 .go-w{margin-top:clamp(18px,2.4cqw,34px)}.form{display:grid;gap:2px;max-width:min(560px,40cqw)}
-.ck{display:flex;align-items:center;gap:0 14px;margin-top:10px;font-size:14px;max-width:400px;flex-wrap:wrap}.ck label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ck input{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;border:1px solid var(--k);border-radius:50%;cursor:pointer;transition:background .3s}.ck input:checked{background:var(--u) radial-gradient(circle,var(--card) 0 4px,transparent 4.6px);border-color:var(--u)}
-.ck button{min-height:44px;text-decoration:underline;text-underline-offset:4px}.law{flex-basis:100%;font-size:13px;line-height:1.65;padding:12px 14px;background:var(--card)}.law[hidden]{display:none}
 .f{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;border-bottom:1px solid #A8A299;transition:border-color .4s}.f:focus-within{border-color:var(--u)}
 .f span{font-size:14px}.f input{height:clamp(44px,calc(var(--H)*.06),62px);border:0;background:none;font:500 16px ${FS};color:var(--k);border-radius:0;width:100%;outline:0}
 .f input:-webkit-autofill{-webkit-box-shadow:0 0 0 50px var(--bg) inset}
 .f.bad{border-color:#A3392B}.hint:empty{display:none}.hint{margin-top:6px;font-size:13px;color:#5F5750}.hint.bad{color:#A3392B}
-.go{margin-top:14px}.go[disabled]{cursor:default;border-color:#A8A299;color:#6F6861}.go:not([disabled]){background:var(--u);border-color:var(--u);color:var(--card)}
+.go{margin-top:clamp(28px,calc(var(--H)*.05),48px)}.go[disabled]{cursor:default;border-color:#A8A299;color:#6F6861}.go:not([disabled]){background:var(--u);border-color:var(--u);color:var(--card)}
 .txt .roll{position:absolute;top:calc(var(--p) - 2px);right:0;height:44px;padding:0 4px;font-size:14px}
 @media(hover:hover){.go:not([disabled]):hover{background:var(--k);border-color:var(--k)}.roll:hover{color:var(--u)}}
 .adm{position:absolute;inset:0;z-index:5;background:var(--card);padding:clamp(20px,4.4cqw,60px);display:flex;flex-direction:column;gap:22px;overflow:auto}
@@ -553,8 +551,8 @@ h2{font-size:clamp(21px,2.7cqw,32px);line-height:1.35;font-weight:300;letter-spa
 .txt{grid-row:2;width:100%;padding:calc(var(--H)*.028) 24px calc(var(--H)*.034)}.start .logo{width:min(178px,46cqw)}.txt .roll{top:calc(var(--H)*.028 - 7px);right:20px}
 .mid{flex:1;margin:0;padding:calc(var(--H)*.03) 0 0;display:flex;flex-direction:column}
 h1{display:flex;gap:.2em;font-size:min(13.4cqw,64px,calc(var(--H)*.088));line-height:1.15}
-.go-w{margin-top:calc(var(--H)*.012);flex:1;display:flex;flex-direction:column}.form,.ck{max-width:none}.f{grid-template-columns:76px minmax(0,1fr)}.f span{font-size:15px}.f input{height:clamp(40px,calc(var(--H)*.066),60px)}
-.ck{margin-top:calc(var(--H)*.012);justify-content:space-between}.ck label,.ck button{min-height:40px}.hint{margin-top:0}
+.go-w{margin-top:calc(var(--H)*.012);flex:1;display:flex;flex-direction:column}.form{max-width:none}.f{grid-template-columns:76px minmax(0,1fr)}.f span{font-size:15px}.f input{height:clamp(40px,calc(var(--H)*.066),60px)}
+.hint{margin-top:0}
 .go{justify-content:space-between;width:100%;height:clamp(50px,calc(var(--H)*.07),60px);margin-top:auto;flex:none}.adm{padding:20px}
 .q{justify-content:flex-start;padding-top:max(18px,calc((100svh - 730px)/2))}
 .opts{grid-template-columns:repeat(2,minmax(0,1fr));width:min(360px,100%,max(236px,calc(100svh - 396px)))}.o{aspect-ratio:1;padding:9%}
@@ -633,26 +631,24 @@ h1{display:flex;gap:.2em;font-size:min(13.4cqw,64px,calc(var(--H)*.088));line-he
       const p3 = ps(R(0, 0, 100, 200, Y) + seq(11, i => `<path d="M-10 ${i * 20 - 6}q15 -14 30 0t30 0t30 0t30 0" fill="none" stroke="${i % 3 === 1 ? U : K}" stroke-width="8"/>`));
       const p4 = ps(R(0, 0, 100, 200, K) + seq(50, i => { const x = i % 5, y = Math.floor(i / 5); return C(10 + x * 20, 10 + y * 20, f1(1.6 + 7.6 * Math.abs(Math.sin((x + y) * .42))), y === 6 && x === 3 ? Y : W); }));
       const cols = [[im('ink'), im('d1'), im('aI'), p1, im('tP'), im('d4'), im('aC')], [im('aF'), im('d2'), p2, im('still'), im('d3'), im('tV'), p3], [im('aS'), p4, im('d5'), im('aP'), im('tF'), im('aV'), im('tC')]];
-      this.view.innerHTML = `<div class="start"><div class="txt"><div class="logo">${logo}</div><button class="roll">명단</button><div class="mid"><h1 aria-label="미술 적성테스트"><span><b>미술</b></span><span><b>적성테스트</b></span></h1><form class="go-w" novalidate><div class="form">${fld('name', '이름', 'maxlength="12" autocomplete="name"')}${fld('school', '학교', 'maxlength="20" autocomplete="off"')}${fld('tel', '전화번호', 'type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national"')}</div><div class="ck"><label><input type="checkbox" id="agree"><span>개인정보 수집·이용 동의</span></label><button type="button" class="lw" aria-expanded="false">내용 보기</button><div class="law" hidden>수집 항목: 이름, 학교, 전화번호, 테스트 결과<br>이용 목적: 미술적성 결과 안내와 학원 상담<br>보관 기간: 수집한 날부터 1년<br>${API ? '' : '보관 위치: 이 기기<br>'}동의하지 않을 수 있으며, 그 경우 테스트를 이용할 수 없습니다. 만 14세 미만은 보호자가 동의해 주세요.</div></div><div class="hint" role="status"></div><button class="pill go" disabled>시작하기 ${far}</button></form></div></div>
+      this.view.innerHTML = `<div class="start"><div class="txt"><div class="logo">${logo}</div><button class="roll">명단</button><div class="mid"><h1 aria-label="미술 적성테스트"><span><b>미술</b></span><span><b>적성테스트</b></span></h1><form class="go-w" novalidate><div class="form">${fld('name', '이름', 'maxlength="12" autocomplete="name"')}${fld('school', '학교', 'maxlength="20" autocomplete="off"')}${fld('tel', '전화번호', 'type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national"')}</div><div class="hint" role="status"></div><button class="pill go" disabled>시작하기 ${far}</button></form></div></div>
 <div class="wall" aria-hidden="true"><div class="tilt">${cols.map((c, i) => `<div class="col" style="animation-duration:${[84, 104, 78][i]}s;animation-delay:-${[21, 47, 8][i]}s">${c.join('')}${c.join('')}</div>`).join('')}</div></div></div>`;
       // 위에 있는 것부터 차례로 내려온다
       const d0 = first ? 1150 : 350;
       [[this.$('.logo'), 0], [this.$('.roll'), 60]].forEach(([b, d]) => move(b, [{ opacity: 0, transform: 'translateY(-20px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: d0 + d }));
       this.view.querySelectorAll('h1 b').forEach((b, j) => move(b, [{ transform: 'translateY(-108%)' }, { transform: 'none' }], { duration: 1400, delay: d0 + 160 + j * 150 }));
-      [...this.view.querySelectorAll('.f'), this.$('.ck'), this.$('.go')].forEach((b, j) => move(b, [{ opacity: 0, transform: 'translateY(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: d0 + 480 + j * 110 }));
+      [...this.view.querySelectorAll('.f'), this.$('.go')].forEach((b, j) => move(b, [{ opacity: 0, transform: 'translateY(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: d0 + 480 + j * 110 }));
       move(this.$('.tilt'), [{ transform: 'translateY(-260px)' }, { transform: 'none' }], { duration: 2600, delay: d0 - 250 });
 
-      const F = Object.fromEntries([...this.view.querySelectorAll('.f input')].map(x => [x.id, x])), ag = this.$('#agree'), go = this.$('.go'), hint = this.$('.hint'), base = '';
-      const val = () => ({ name: F.name.value.trim(), school: F.school.value.trim(), tel: telFmt(F.tel.value) }), ok = v => !!(v.name && v.school && telOk(v.tel) && ag.checked), chk = () => { go.disabled = !ok(val()); };
+      const F = Object.fromEntries([...this.view.querySelectorAll('.f input')].map(x => [x.id, x])), go = this.$('.go'), hint = this.$('.hint'), base = '';
+      const val = () => ({ name: F.name.value.trim(), school: F.school.value.trim(), tel: telFmt(F.tel.value) }), ok = v => !!(v.name && v.school && telOk(v.tel)), chk = () => { go.disabled = !ok(val()); };
       const say = bad => { hint.textContent = bad ? '전화번호를 끝까지 적어 주세요' : base; hint.classList.toggle('bad', bad); F.tel.parentNode.classList.toggle('bad', bad); };
       say(false);
       this.view.querySelectorAll('.f input').forEach(x => ['input', 'change'].forEach(t => x.addEventListener(t, () => { if (x === F.tel) { const end = x.selectionStart === x.value.length, t = telFmt(x.value); if (end && t !== x.value) x.value = t; if (telOk(x.value)) say(false); } chk(); })));
       F.tel.addEventListener('blur', () => { if (F.tel.value) { F.tel.value = telFmt(F.tel.value); say(!telOk(F.tel.value)); chk(); } });
-      ag.onchange = chk;
-      const lw = this.$('.lw'); lw.onclick = () => { const l = this.$('.law'); l.hidden = !l.hidden; lw.textContent = l.hidden ? '내용 보기' : '접기'; lw.setAttribute('aria-expanded', String(!l.hidden)); };
       this.$('.go-w').onsubmit = e => {
         e.preventDefault(); const v = val(); if (!ok(v) || this.busy) return;
-        this.who = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at: stamp(), ...v, agree: stamp(), ans: null };
+        this.who = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at: stamp(), ...v, agree: '화면 동의 없음', ans: null };
         Book.put(this.who); if (this.shadowRoot.activeElement) this.shadowRoot.activeElement.blur();
         this.veil(() => this.quiz());
       };
