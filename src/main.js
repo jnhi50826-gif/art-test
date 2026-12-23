@@ -216,7 +216,7 @@ gl_FragColor=vec4(col,1);}`;
 svg,img{display:block;width:100%}svg{height:auto}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--u);outline-offset:4px}
-.ink{position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:inset(0 0 100% 0);background:#1a1a9c url(${IMG.ink}) center/cover}
+.ink{visibility:hidden;position:absolute;inset:0;z-index:2;pointer-events:none;clip-path:inset(0 0 100% 0);background:#1a1a9c url(${IMG.ink}) center/cover}
 .ink canvas{position:absolute;inset:0;width:100%;height:100%}
 .pill{display:inline-flex;align-items:center;gap:18px;height:56px;padding:0 26px;border:1px solid var(--k);border-radius:28px;font-weight:500;font-size:16px;transition:background .45s ${EASE},color .45s ${EASE},border-color .45s ${EASE}}
 .pill svg{width:64px;transition:transform .6s ${EASE}}
@@ -248,6 +248,7 @@ h1 span{display:block;overflow:hidden;padding-bottom:.06em}h1 b{display:block;fo
 .btns .main,.adm form button{background:var(--u);border-color:var(--u);color:var(--card)}.btns button[disabled]{opacity:.4;cursor:default}
 .tb tr[tabindex]{cursor:pointer}.tb tr[tabindex]:focus-visible{outline:2px solid var(--u);outline-offset:-2px}.tb .see{color:var(--u);font-weight:700}@media(hover:hover){.tb tr[tabindex]:hover td{background:#ECEAE4}}
 .adm .paper{margin:0 auto;box-shadow:0 0 0 1px #DAD6CE;flex:none}
+.tb input{width:20px;height:20px;display:block;accent-color:var(--u);cursor:pointer}.tb label{display:block;cursor:pointer}
 .tb{overflow-x:auto}.tb table{font-family:${FS};border-collapse:collapse;width:100%;min-width:640px;font-size:14px}.tb th,.tb td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid #DAD6CE;white-space:nowrap}.tb th{font-weight:700}.tb td{font-variant-numeric:tabular-nums}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:clamp(16px,2.4cqw,30px) clamp(16px,3cqw,40px) clamp(12px,1.6cqw,18px)}
 .bar .logo{width:clamp(118px,14cqw,168px);justify-self:end}
@@ -345,12 +346,12 @@ h1{display:flex;gap:.2em;font-size:min(13.4cqw,64px,calc(var(--H)*.088));line-he
     async veil(swap) {
       if (this.busy) return; this.busy = true;
       const h = () => this.app.clientHeight;
-      this.ink.clip(0, 0, h(), 0); this.ink.center = [.5, .5];
+      const film = this.$('.ink'); film.style.visibility = 'visible'; this.ink.clip(0, 0, h(), 0); this.ink.center = [.5, .5];
       await this.tween([0, 0, 0, 0], 900);
       swap(); this.top();
       await wait(CALM ? 0 : 200);
       if (this.enter) this.enter(CALM ? 0 : 420);
-      await this.tween([h() + 2, 0, 0, 0], 1050);
+      await this.tween([h() + 2, 0, 0, 0], 1050); film.style.visibility = '';   // 끝나면 숨긴다: 창이 커져도 아래에 띠로 드러나지 않게
       this.busy = false;
     }
 
@@ -403,31 +404,56 @@ h1{display:flex;gap:.2em;font-size:min(13.4cqw,64px,calc(var(--H)*.088));line-he
         if (q('.pr')) q('.pr').onclick = () => print([draw(2)], nameOf(x));
         q('.pf').onclick = async () => { try { await give(await toPDF(draw(1)), nameOf(x) + '.pdf'); } catch (e) { q('.hint').textContent = fail; } };
       };
+      const WHY = { pin: '비밀번호가 다릅니다', none: '구글 시트의 설정 탭에 비밀번호를 먼저 적어 주세요', lock: '여러 번 틀려 잠겼습니다. 10분 뒤 다시 열어 주세요', net: '명단을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요' };
+      const table = (head, rows) => `<div class="tb"><table><thead><tr>${head.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
       const list = l => {
         back = close; const done = l.filter(redo);
-        box.innerHTML = `${top(`명단 ${l.length}명`)}<div class="btns">${hosted ? '' : `<button class="main all" ${done.length ? '' : 'disabled'}>결과지 모두 인쇄</button>`}<button class="sv" ${l.length ? '' : 'disabled'}>엑셀로 저장</button>${API ? '' : `<button class="del" ${l.length ? '' : 'disabled'}>전체 삭제</button>`}</div><div class="hint" role="status"></div>${l.length ? `<div class="tb"><table><thead><tr>${['이름', '결과', '1순위', '2순위', '학교', '전화번호', '날짜'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map((x, i) => { const r = redo(x), td = v => `<td>${esc(v == null ? '' : v)}</td>`; return `<tr ${r ? `tabindex="0" data-i="${i}"` : ''}>${td(x.name)}<td class="${r ? 'see' : ''}">${r ? '결과지 보기' : '진행 중'}</td>${[r ? M[r.top[0]].n : '', r ? M[r.top[1]].n : '', x.school, x.tel, x.at].map(td).join('')}</tr>`; }).join('')}</tbody></table></div>` : '<p>테스트를 시작한 학생이 여기에 모입니다</p>'}`;
+        box.innerHTML = `${top(`명단 ${l.length}명`)}<div class="btns">${hosted ? '' : `<button class="main all" ${done.length ? '' : 'disabled'}>결과지 모두 인쇄</button>`}<button class="sv" ${l.length ? '' : 'disabled'}>엑셀로 저장</button><button class="del" ${l.length ? '' : 'disabled'}>삭제</button></div><div class="hint" role="status"></div>${l.length ? `<div class="tb"><table><thead><tr>${['이름', '결과', '1순위', '2순위', '학교', '전화번호', '날짜'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map((x, i) => { const r = redo(x), td = v => `<td>${esc(v == null ? '' : v)}</td>`; return `<tr ${r ? `tabindex="0" data-i="${i}"` : ''}>${td(x.name)}<td class="${r ? 'see' : ''}">${r ? '결과지 보기' : '진행 중'}</td>${[r ? M[r.top[0]].n : '', r ? M[r.top[1]].n : '', x.school, x.tel, x.at].map(td).join('')}</tr>`; }).join('')}</tbody></table></div>` : '<p>테스트를 시작한 학생이 여기에 모입니다</p>'}`;
         q('.x').onclick = close; q('.x').focus();
         box.querySelectorAll('tr[data-i]').forEach(t => { const f = () => one(l[+t.dataset.i], l); t.onclick = f; t.onkeydown = e => { if (e.key === 'Enter') f(); }; });
         if (q('.all')) q('.all').onclick = () => print(done.map(x => sheet(redo(x), x.name, sub(x), 2)), '중랑하이파이브_미술적성테스트_결과지');
         q('.sv').onclick = async () => { try { await give(new Blob([Book.csv(l)], { type: 'text/csv;charset=utf-8' }), `중랑하이파이브_명단_${stamp().slice(0, 10).replace(/\./g, '')}.csv`); } catch (e) { q('.hint').textContent = fail; } };
-        let sure = false; if (q('.del')) q('.del').onclick = e => { if (!sure) { sure = true; e.currentTarget.textContent = '정말 삭제하기'; q('.hint').textContent = '삭제한 명단은 되돌릴 수 없습니다'; return; } Book.set('list', []); list([]); };
+        q('.del').onclick = () => gate('명단 삭제', '확인', pick, () => list(l));
       };
-      const pin = API ? 'sheet' : Book.get('pin', '');
-      box.innerHTML = `${top('명단')}<form novalidate><label class="f"><input type="password" maxlength="40" autocomplete="off" aria-label="비밀번호" placeholder="${pin ? '비밀번호' : '새 비밀번호 (4자리 이상)'}"></label><button>${pin ? '열기' : '비밀번호 만들기'}</button><div class="hint" role="status"></div></form>`;
-      q('.x').onclick = close; q('input').focus({ preventScroll: true });
-      q('form').onsubmit = async e => {
-        e.preventDefault(); const v = q('input').value, h = q('.hint'), b = q('form button'), mine = () => list(Book.list().slice().reverse()); h.classList.add('bad');
-        if (API) {
-          if (!v || b.disabled) return; b.disabled = true; b.textContent = '불러오는 중'; h.textContent = '';
-          let o; try { o = await call({ a: 'list', pin: v }); } catch (x) { o = { e: 'net' }; }
-          if (!box.isConnected) return; if (o.ok) return list(o.list);
-          b.disabled = false; b.textContent = '열기'; q('input').value = '';
-          h.textContent = { pin: '비밀번호가 다릅니다', none: '구글 시트의 설정 탭에 비밀번호를 먼저 적어 주세요', lock: '여러 번 틀려 잠겼습니다. 10분 뒤 다시 열어 주세요' }[o.e] || '명단을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'; return;
-        }
-        if (!pin) { if (v.length < 4) { h.textContent = '4자리 이상 적어 주세요'; return; } if (!Book.set('pin', Book.hash(v))) { h.textContent = '이 브라우저에서는 명단을 저장할 수 없습니다'; return; } return mine(); }
-        if (Book.hash(v) !== pin) { h.textContent = '비밀번호가 다릅니다'; q('input').value = ''; return; }
-        mine();
+      // 비밀번호 → go(명단, 비밀번호). 삭제 화면에 들어갈 때도 같은 비밀번호를 다시 묻는다
+      const gate = (title, label, go, out) => {
+        const pin = API ? 'sheet' : Book.get('pin', '');
+        back = out || close;
+        box.innerHTML = `${top(title, out ? '명단으로' : '닫기')}<form novalidate><label class="f"><input type="password" maxlength="40" autocomplete="off" aria-label="비밀번호" placeholder="${pin ? '비밀번호' : '새 비밀번호 (4자리 이상)'}"></label><button>${pin ? label : '비밀번호 만들기'}</button><div class="hint" role="status"></div></form>`;
+        q('.x').onclick = back; const form = q('form'); q('input').focus({ preventScroll: true });
+        form.onsubmit = async e => {
+          e.preventDefault(); const v = q('input').value, h = q('.hint'), b = q('form button'), mine = () => go(Book.list().slice().reverse(), v); h.classList.add('bad');
+          if (API) {
+            if (!v || b.disabled) return; b.disabled = true; b.textContent = '불러오는 중'; h.textContent = '';
+            let o; try { o = await call({ a: 'list', pin: v }); } catch (x) { o = { e: 'net' }; }
+            if (!form.isConnected) return; if (o.ok) return go(o.list, v);
+            b.disabled = false; b.textContent = label; q('input').value = ''; h.textContent = WHY[o.e] || WHY.net; return;
+          }
+          if (!pin) { if (v.length < 4) { h.textContent = '4자리 이상 적어 주세요'; return; } if (!Book.set('pin', Book.hash(v))) { h.textContent = '이 브라우저에서는 명단을 저장할 수 없습니다'; return; } return mine(); }
+          if (Book.hash(v) !== pin) { h.textContent = WHY.pin; q('input').value = ''; return; }
+          mine();
+        };
       };
+      // 삭제 화면: 학생을 고르고, 한 번 더 눌러야 지워진다
+      const pick = (l, pin) => {
+        back = () => list(l);
+        box.innerHTML = `${top('명단 삭제', '명단으로')}<div class="btns"><button class="main rm" disabled>삭제</button><button class="every" ${l.length ? '' : 'disabled'}>모두 선택</button></div><div class="hint" role="status"></div>${table(['', '이름', '학교', '전화번호', '날짜'], l.map((x, i) => `<tr><td><input type="checkbox" id="rm${i}" aria-label="${esc(x.name)}"></td>${[x.name, x.school, x.tel, x.at].map(v => `<td><label for="rm${i}">${esc(v == null ? '' : v)}</label></td>`).join('')}</tr>`))}`;
+        q('.x').onclick = back; q('.x').focus();
+        const c = [...box.querySelectorAll('.tb input')], rm = q('.rm'), h = q('.hint'); let sure = false;
+        const n = () => c.filter(x => x.checked).length, show = () => { sure = false; const k = n(); rm.disabled = !k; rm.textContent = k ? `${k}명 삭제` : '삭제'; h.textContent = ''; h.classList.remove('bad'); };
+        c.forEach(x => { x.onchange = show; });
+        q('.every').onclick = () => { const on = n() < c.length; c.forEach(x => { x.checked = on; }); show(); };
+        rm.onclick = async () => {
+          if (!sure) { sure = true; rm.textContent = '정말 삭제하기'; h.classList.add('bad'); h.textContent = '삭제한 명단은 되돌릴 수 없습니다'; return; }
+          const ids = l.filter((x, i) => c[i].checked).map(x => x.id), rest = () => l.filter((x, i) => !c[i].checked);
+          if (!API) { Book.set('list', Book.list().filter(x => !ids.includes(x.id))); return list(rest()); }
+          [rm, q('.every'), ...c].forEach(x => { x.disabled = true; }); rm.textContent = '삭제하는 중'; h.textContent = '';
+          let o; try { o = await call({ a: 'del', pin, ids }); } catch (x) { o = { e: 'net' }; }
+          if (!rm.isConnected) return; if (o.ok) return list(rest());
+          [q('.every'), ...c].forEach(x => { x.disabled = false; }); show(); h.classList.add('bad'); h.textContent = o.e === 'net' || !WHY[o.e] ? '삭제하지 못했습니다. 명단을 다시 열어 확인해 주세요' : WHY[o.e];
+        };
+      };
+      gate('명단', '열기', list);
     }
     quiz() {
       this.view.innerHTML = `<div class="bar"><button class="back" aria-label="이전 문항">${near}</button><div class="no" aria-hidden="true"></div><div class="logo">${logo}</div></div><div class="line"><i></i></div><div class="q" aria-live="polite"></div>`;

@@ -39,6 +39,7 @@ function doPost(e) {
     var b = JSON.parse(e.postData.contents);
     if (b.a === 'put') return out(put(b.r));
     if (b.a === 'list') return out(list(String(b.pin || '')));
+    if (b.a === 'del') return out(del(String(b.pin || ''), b.ids));
   } catch (x) {}
   return out({ ok: false });
 }
@@ -55,6 +56,7 @@ function put(r) {
     row.push(text(r.agree, 16), r.id, ans);
     var n = s.getLastRow(), hit = n > 1 && s.getRange(2, 14, n - 1, 1).createTextFinder(r.id).matchEntireCell(true).findNext();
     if (hit && !ans) return { ok: true };
+    if (!hit && n >= s.getMaxRows()) s.insertRowsAfter(n, 200);
     s.getRange(hit ? hit.getRow() : n + 1, 1, 1, HEAD.length).setNumberFormat('@').setValues([row]);
     SpreadsheetApp.flush();
     return { ok: true };
@@ -63,16 +65,51 @@ function put(r) {
   }
 }
 
-function list(pin) {
+/* 비밀번호 확인: 맞으면 null, 아니면 이유 */
+function deny(pin, t) {
   var c = CacheService.getScriptCache(), bad = Number(c.get('bad') || 0);
   if (bad >= 8) return { ok: false, e: 'lock' };
-  var t = setup(), real = String(t.conf.getRange('B1').getDisplayValue()).trim();
+  var real = String(t.conf.getRange('B1').getDisplayValue()).trim();
   if (real.length < 6) return { ok: false, e: 'none' };
   if (pin.trim() !== real) {
     c.put('bad', String(bad + 1), 600);
     return { ok: false, e: 'pin' };
   }
   c.remove('bad');
+  return null;
+}
+
+/* 고른 학생의 줄만 아래에서부터 지운다. 줄이 모자라지 않게 먼저 채워 둔다 */
+function del(pin, ids) {
+  if (!Array.isArray(ids) || !ids.length || ids.length > 20000) return { ok: false };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var t = setup(), no = deny(pin, t);
+    if (no) return no;
+    var s = t.list, n = s.getLastRow(), want = {}, gone = 0;
+    if (n < 2) return { ok: true, n: 0 };
+    ids.forEach(function (x) { want['#' + x] = true; });
+    var v = s.getRange(2, 14, n - 1, 1).getDisplayValues();
+    s.insertRowsAfter(s.getMaxRows(), Math.min(v.length, ids.length));
+    for (var i = v.length - 1; i >= 0; i--) {
+      if (!want['#' + v[i][0]]) continue;
+      var k = i;
+      while (k > 0 && want['#' + v[k - 1][0]]) k--;
+      s.deleteRows(k + 2, i - k + 1);
+      gone += i - k + 1;
+      i = k;
+    }
+    SpreadsheetApp.flush();
+    return { ok: true, n: gone };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function list(pin) {
+  var t = setup(), no = deny(pin, t);
+  if (no) return no;
   var n = t.list.getLastRow();
   if (n < 2) return { ok: true, list: [] };
   var v = t.list.getRange(2, 1, n - 1, HEAD.length).getDisplayValues();
@@ -81,7 +118,7 @@ function list(pin) {
     list: v.filter(function (x) { return x[1]; }).map(function (x) {
       var a = null;
       try { a = JSON.parse(x[14]); } catch (e) {}
-      return { at: x[0], name: x[1].trim(), school: x[2].trim(), tel: x[3].trim(), top: [x[4], x[5]], ans: a };
+      return { id: x[13], at: x[0], name: x[1].trim(), school: x[2].trim(), tel: x[3].trim(), top: [x[4], x[5]], ans: a };
     }).reverse()
   };
 }

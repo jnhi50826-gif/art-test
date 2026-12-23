@@ -25,7 +25,7 @@ with sync_playwright() as p:
     # 명단: 결과지 보기, PDF 저장, 프린트 (구글 응답은 흉내 낸다)
     import json,re
     ANS=[[int(c),1000] for c in RIGHT]
-    L=json.dumps(dict(ok=True,list=[dict(at='2026.01.01 10:00',name=n,school='예시고',tel='010-0000-0000',top=['',''],ans=ANS) for n in('김예시','박예시')]))
+    L=json.dumps(dict(ok=True,list=[dict(id='id'+n,at='2026.01.01 10:00',name=n,school='예시고',tel='010-0000-0000',top=['',''],ans=ANS) for n in('김예시','박예시')]))
     for w,h in((1280,720),(390,844)) if A!=['flow'] else():
         g=b.new_page(viewport=dict(width=w,height=h),accept_downloads=True); g.route('**://script.google.com/**',lambda r:r.fulfill(status=200,content_type='application/json',body=L))
         g.goto(P); t=g.locator('hifive-art-test'); g.wait_for_timeout(2500); t.locator('.roll').click(); t.locator('.adm input').fill('aaaaaa'); t.locator('.adm form button').click()
@@ -37,5 +37,12 @@ with sync_playwright() as p:
             t.locator(sel).click(); g.wait_for_timeout(1500); doc=g.evaluate("[...document.querySelectorAll('iframe')].pop().srcdoc")
             v=b.new_page(); v.set_content(doc); v.wait_for_timeout(800); n=len(re.findall(rb'/Type\s*/Page\b',v.pdf(prefer_css_page_size=True))); v.close(); return n
         one=pages('.adm .pr'); t.locator('.adm .x').click(); every=pages('.adm .all'); assert (one,every)==(1,2),(one,every)
+        # 삭제: 비밀번호를 다시 넣고, 고르고, 한 번 더 눌러야 지워진다
+        sent=[]; g.on('request',lambda r:sent.append(r.post_data) if 'script.google.com' in r.url else None)
+        t.locator('.adm .del').click(); assert t.locator('.adm .rm').count()==0; t.locator('.adm input').fill('aaaaaa'); t.locator('.adm form button').click()
+        t.locator('.adm .rm').wait_for(); assert t.locator('.adm .rm').is_disabled(); t.locator('.adm .tb label',has_text='김예시').click()
+        if os.environ.get('SHOT'): g.screenshot(path=f"{os.environ['SHOT']}/del{w}.png")
+        t.locator('.adm .rm').click(); assert not any('"del"' in x for x in sent); t.locator('.adm .rm').click(); t.locator('.adm .del').wait_for()
+        assert json.loads(sent[-1])=={'a':'del','pin':'aaaaaa','ids':['id김예시']},sent; assert t.locator('.adm tbody tr').count()==1 and '박예시' in t.locator('.adm tbody').inner_text()
         print(w,h,'명단 결과지 보기, PDF 저장',d.value.suggested_filename,'프린트',one,'장, 모두',every,'장 통과')
     b.close()
