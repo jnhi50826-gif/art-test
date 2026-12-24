@@ -32,7 +32,7 @@
   const heights = h => h.flatMap((r, y) => r.flatMap((k, x) => Array.from({ length: k }, (_, z) => [x, y, z])));
   const view = (cells, fill, x0, y0, u) => cells.map(([a, b]) => R(x0 + a * u, y0 + b * u, u, u, fill, `stroke="${W}" stroke-width="1.4"`)).join('');
 
-  /* ───────── 문항 12 + 선택 2 ─────────
+  /* ───────── 문항 10 + 선택 2 ─────────
      o[0]이 정답. c = 보기별 점수(0~1), order = 화면 배치, w = 전공 가중치 */
   const items = [];
   const add = (id, name, w, order, c, s, o) => items.push({ id, name, w, order, c, s, o });
@@ -79,7 +79,7 @@
     const ar = L(`M${ax} ${ay}L${bx} ${by}m-11 1l11 -1l-5 -10`, K, 3);
     // −x쪽에서 보면 y가 오른쪽, x가 깊이
     const el = (o) => frame + P('M1.8 80H98.2V98.2H1.8Z', S0) + o.map(([t, x]) => t === 'c' ? R(x - 11, 24, 22, 56) : t === 'b' ? R(x - 14, 48, 28, 32, K) : P(`M${x - 14} 80L${x} 40L${x + 14} 80Z`, Y)).join('');
-    add('view', '시점 전환', { S: 3, P: 1 }, [3, 1, 0, 2], [1, .4, .3, 0],
+    add('view', '시점 전환', { S: 3 }, [3, 1, 0, 2], [1, .4, .3, 0],
       svg(430, 220, floor + grid + cone(3, .8, .42, 1) + box(1.6, 1.8, .42, .8) + cyl(2.2, 3.4, .34, 1.45) + eye + ar),
       [el([['t', 22], ['c', 74], ['b', 48]]),
        el([['t', 78], ['c', 26], ['b', 52]]),
@@ -119,18 +119,7 @@
       [pot(A), pot(flip), pot(inv), pot([[12, 20], [24, 17], [34, 21], [58, 34], [90, 14]])]);
   }
 
-  /* 6 명도 — 회화 */
-  {
-    const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); const y = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; const l = y > .008856 ? 116 * y ** (1 / 3) - 16 : 903.3 * y; const s = l / 100, q = s <= .08 ? s * 100 / 903.3 : ((s * 100 + 16) / 116) ** 3; const v = Math.round(255 * (q <= .0031308 ? 12.92 * q : 1.055 * q ** (1 / 2.4) - .055)); return `rgb(${v},${v},${v})`; };
-    const col = ['#F7A8B8', '#FFE14A', '#2B35B8', '#E23B2E', '#0F5B3C'];
-    const scene = c => R(0, 0, 100, 100, c[0]) + C(66, 34, 19, c[1]) + P('M0 58L30 26L64 72L100 46V100H0Z', c[2]) + P('M0 74Q30 56 58 76T100 72V100H0Z', c[3]) + P('M0 92Q40 74 100 94V100H0Z', c[4]) + R(.8, .8, 98.4, 98.4, 'none', `stroke="${K}" stroke-width="1.6"`);
-    const v = col.map(lum), perm = a => a.map(i => v[i]);
-    add('value', '명도 판단', { P: 3, V: 1 }, [1, 0, 2, 3], [1, .3, 0, .3],
-      svg(430, 220, g(20, 10, 2, scene(col)) + arrow(242, 110) + ask(300, 50, 120)),
-      [scene(v), scene(perm([0, 3, 2, 1, 4])), scene(perm([4, 2, 1, 0, 3])), scene(perm([3, 1, 0, 2, 4]))]);
-  }
-
-  /* 7 숨은 형태 — 시각 */
+  /* 6 숨은 형태 — 시각 */
   {
     const B = [[[0, 0], [4, 0]], [[4, 0], [4, 4]], [[4, 4], [0, 4]], [[0, 4], [0, 0]]];
     const net = (l, u = 21, o = 8) => l.map(([a, b]) => L(`M${o + a[0] * u} ${o + a[1] * u}L${o + b[0] * u} ${o + b[1] * u}`, K, 2)).join('');
@@ -140,12 +129,12 @@
     const n1 = [...B, [[1, 0], [4, 3]], [[3, 0], [3, 4]], [[1, 2], [3, 4]], [[0, 3], [4, 3]], [[2, 4], [4, 2]], [[1, 0], [1, 4]], [[0, 4], [4, 0]]];
     const n2 = [...B, [[1, 0], [4, 3]], [[0, 2], [2, 0]], [[1, 3], [3, 1]], [[0, 0], [4, 4]], [[2, 0], [2, 3]], [[1, 1], [4, 1]], [[0, 3], [4, 3]]];
     const n3 = [...B, [[2, 3], [4, 3]], [[0, 1], [3, 1]], [[0, 2], [2, 2]], [[2, 1], [2, 4]], [[2, 0], [4, 2]], [[1, 2], [3, 4]], [[1, 0], [1, 4]]];
-    add('hidden', '숨은 형태', { V: 3, P: 1 }, [3, 2, 1, 0], [1, .3, 0, 0],
+    add('hidden', '숨은 형태', { V: 3 }, [3, 2, 1, 0], [1, .3, 0, 0],
       svg(430, 220, g(70, 0, 1, pl([[1, 1], [3, 1], [1, 3]])) + arrow(200, 50) + g(262, 0, 1, pl([[1, 2], [3, 2], [1, 4]]) + net(ex)) + g(70, 118, 1, pl([[.5, 1.5], [2.5, 1.5], [3.5, 2.5], [1.5, 2.5]])) + arrow(200, 168) + ask(262, 118)),
       [ok, n1, n2, n3].map(l => net(l)));
   }
 
-  /* 8 입체 회전 — 산업 */
+  /* 7 입체 회전 — 산업 */
   {
     const base = [[0, 0, 0], [0, 1, 0], [0, 2, 0], [1, 0, 0], [1, 0, 1], [1, 0, 2], [2, 0, 2], [3, 0, 2]];
     const o = [
@@ -158,7 +147,7 @@
       o.map(v => iso(v, 14, 50, 50)));
   }
 
-  /* 9 전개도 — 공간 */
+  /* 8 전개도 — 공간 */
   {
     const F = { // 100×100이 아닌 1×1 면 그림
       a: P('M0 0H1V1H0Z', T) + P('M.5 .14L.84 .5H.64V.86H.36V.5H.16Z', U),
@@ -184,7 +173,7 @@
       [draw(base), draw(turn(id3, 'a')), draw(sw(base, 'b', 'c')), draw(sw(id3, 'c', 'e'))]);
   }
 
-  /* 10 반복 패턴 — 패션 */
+  /* 9 반복 패턴 — 패션 */
   {
     const n = 7, u = 30, q = (r, x, y) => { const c = [[0, 0, 0, 1], [1, 0, 0, 1], [1, 1, 0, 1], [0, 1, 0, 1]][r]; const [a, b] = c; const X = x + a, Yy = y + b, x1 = x + 1 - a, y1 = y + 1 - b; const sw = (a ^ b) ? 0 : 1; return `M${X} ${Yy}L${x1} ${Yy}A1 1 0 0 ${sw} ${X} ${y1}Z`; };
     const cell = (i, j, r, c) => R(i, j, 1.01, 1.01, c ? T : W) + P(q(r, i, j), c ? K : U);
@@ -196,7 +185,7 @@
       [patch(rule), patch((i, j) => [rule(i, j)[0], 1 - rule(i, j)[1]]), patch((i, j) => [(rule(i, j)[0] + 1) % 4, rule(i, j)[1]]), patch((i, j, a) => rule(i + (a ? -1 : 1), j))]);
   }
 
-  /* 11 접고 뚫기 — 공예 */
+  /* 10 접고 뚫기 — 공예 */
   {
     const tri = (x, y, sx, sy, f = W) => P(`M${x} ${y}l${15 * sx} 0l0 ${15 * sy}Z`, f, `stroke="${K}" stroke-width="1.4"`), ho = (x, y, f = W) => C(x, y, 5, f, `stroke="${K}" stroke-width="1.4"`);
     const paper = R(1, 1, 98, 98, T, `stroke="${K}" stroke-width="1.6"`), ghost = (d) => L(d, K, 1.2, 'stroke-dasharray="4 4"');
@@ -211,34 +200,21 @@
       [paper + h(0, 0) + h(1, 0) + h(0, 1) + h(1, 1), paper + tr(0, 0) + tr(50, 0) + tr(0, 50) + tr(50, 50), paper + h(0, 0) + h(1, 0) + tr(0, 50) + `<g transform="translate(100 0) scale(-1 1)">${tr(0, 50)}</g>`, paper + h(0, 0) + h(1, 1)]);
   }
 
-  /* 12 빛과 그림자 — 회화 */
-  {
-    const ball = (lx, ly, sx, r = 26) => { const id = 'h5g' + (++uid); return `<defs><radialGradient id="${id}" cx="${50 + lx * 24}%" cy="${50 + ly * 26}%" r="78%"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${T}"/><stop offset=".72" stop-color="${U}"/><stop offset="1" stop-color="#0B0B55"/></radialGradient></defs>` + P('M0 62H100V100H0Z', S0) + E(50 + sx * 25, 77, 33, 7, '#8F877F') + C(50, 52, r, `url(#${id})`) + R(.8, .8, 98.4, 98.4, 'none', `stroke="${K}" stroke-width="1.6"`); };
-    const lamp = `<g transform="translate(338 46)">${C(0, 0, 17, Y)}${[0, 45, 90, 135, 180, 225, 270, 315].map(a => L('M25 0H34', Y, 5, `transform="rotate(${a})"`)).join('')}</g>`;
-    const rays = L('M300 66L262 86m12 1l-12 -1l5 -11', K, 3);
-    const obj = P('M60 160H370V206H60Z', S0) + C(208, 128, 52, W, `stroke="${K}" stroke-width="2.4"`);
-    add('light', '빛과 그림자', { P: 3, S: 1 }, [0, 3, 1, 2], [1, .4, .4, 0],
-      svg(430, 210, obj + lamp + rays),
-      [ball(1, -1, -1), ball(1, -1, 1), ball(-1, -1, -1), ball(-1, -1, 1)]);
-  }
-
   /* 끌리는 그림 2문항: 이미지 이름 = 접두어 + 전공 */
-  const KEYS = ['V', 'I', 'S', 'F', 'C', 'P'];
-  items.push({ id: 'like1', pref: 'a', keys: ['F', 'V', 'C', 'P', 'I', 'S'] });
-  items.push({ id: 'like2', pref: 't', keys: ['S', 'P', 'I', 'V', 'F', 'C'] });
+  const KEYS = ['V', 'I', 'S', 'F', 'C'];
+  items.push({ id: 'like1', pref: 'a', keys: ['F', 'V', 'C', 'I', 'S'] });
+  items.push({ id: 'like2', pref: 't', keys: ['S', 'I', 'V', 'F', 'C'] });
   const ASK = {
     xor: '두 도형이 겹친 부분은 색이 반전됩니다. 빈칸의 그림은?',
     views: '위, 앞, 옆에서 본 모습입니다. 어떤 입체일까요?',
     view: '눈이 있는 자리에서 보면 어떻게 보일까요?',
     fold: '반으로 접은 천을 점선대로 잘랐습니다. 펼치면?',
     lathe: '점선을 축으로 한 바퀴 돌리면 어떤 모양일까요?',
-    value: '이 그림을 흑백으로 바꾸면?',
     hidden: '왼쪽 도형이 크기와 방향 그대로 숨어 있는 그림은?',
     rotate: '방향만 돌린 똑같은 입체는?',
     net: '전개도를 접으면 어떤 상자가 될까요?',
     repeat: '빈칸에 이어질 무늬는?',
     punch: '두 번 접어 구멍을 뚫었습니다. 다시 펼치면?',
-    light: '빛이 이 방향에서 비칠 때 알맞은 명암은?',
     like1: '가장 마음이 가는 작업은?',
     like2: '가장 써 보고 싶은 도구는?',
   };

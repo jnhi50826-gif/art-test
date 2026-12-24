@@ -3,7 +3,7 @@ import json,re,base64,io,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from fontTools import subset
 from fontTools.ttLib import TTFont,TTCollection
-l=json.load(open('logo.json')); items=open('items.js').read(); main=open('main.js').read().replace('__API__',open('api.txt').read().strip() if os.path.exists('api.txt') else '')
+l=json.load(open('logo.json')); items=open('items.js').read(); story=open('story.js').read(); main=open('main.js').read().replace('__API__',open('api.txt').read().strip() if os.path.exists('api.txt') else '')
 sh=f'transform="translate({l["shift"]})"'
 lg=f'<g fill="#1E1614" fill-rule="evenodd">'+''.join(f'<path fill-rule="nonzero" d="{d}"/>' for d in l['jr'])+f'<path fill-rule="nonzero" {sh} d="{l["black"]}"/></g><path fill="#1D1DC4" fill-rule="evenodd" {sh} d="{l["blue"]}"/>'
 chars=''.join(sorted(set(re.findall('[가-힣]',re.sub(r'//.*','',items+main)))|set(map(chr,range(32,127)))))
@@ -31,6 +31,7 @@ js=f'''/* 중랑 하이파이브 미술학원 미술적성테스트
   const IMG = {json.dumps(I)};
   const FONTCSS = Object.entries(FONT).map(([w, b]) => `@font-face{{font-family:H5T;font-weight:${{w}};src:url(data:font/woff;base64,${{b}}) format('woff')}}`).join('');
 {items}
+{story}
 {main}
 }})();
 '''
@@ -40,7 +41,7 @@ open('../index.html','w').write(f'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>중랑 하이파이브 미술적성테스트</title>
-<meta name="claude:search" content="이름, 학교, 전화번호를 적고 시작하는 미술적성테스트. 14개의 이미지 문항을 고르면 시각디자인, 산업디자인, 공간디자인, 패션디자인, 공예디자인, 회화과 점수가 육각 그래프로 나오고 A4 한 장 결과지를 PDF로 저장한다. 스톤 베이지 바탕에 디자인 이미지가 아래로 흐르는 메인.">
+<meta name="claude:search" content="이름, 학교, 전화번호를 적고 시작하는 미술적성테스트. 12개의 이미지 문항을 고르면 시각디자인, 산업디자인, 공간디자인, 패션디자인, 공예디자인 점수가 오각 그래프와 학생 성향 분석으로 나오고 A4 한 장 결과지를 PDF로 저장한다. 스톤 베이지 바탕에 디자인 이미지가 아래로 흐르는 메인.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{{margin:0;background:#E6E4DF}}hifive-art-test{{--h5-min:100svh}}</style>
 </head>
