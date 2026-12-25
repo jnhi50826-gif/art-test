@@ -45,17 +45,18 @@
     FC: '장신구나 가죽 소품, 직접 짠 직물을 만드는 일도 어울립니다.',
   };
   const GROW = { V: '겹친 그림에서 형태를 나누어 보는 연습', I: '물건을 여러 방향에서 그려 보는 연습', S: '같은 장소를 다른 자리에서 그려 보는 연습', F: '무늬를 이어 그리며 전체를 보는 연습', C: '찰흙이나 종이로 직접 만들어 보는 연습' };
+  const wa = s => (s.charCodeAt(s.length - 1) - 44032) % 28 ? '과' : '와';
   const stars = o => 1 + o.items.filter(x => x[1] === 1).length;
   /* 300~400자 (공백 포함) */
   const story = (res, name) => {
-    const [a, b] = res.top, n = k => M[k].n, who = name ? name + '님은 ' : '', [x, y] = res.likes;
+    const [a, b] = res.top, n = k => res.kind === 'a' ? LIKE[k] : M[k].n, who = name ? name + '님은 ' : '', [x, y] = res.likes;
     const low = [...res.rank].reverse().filter(o => o.k !== a).sort((p, q) => stars(p) - stars(q))[0];
     const other = [...new Set([x, y])].filter(k => k && k !== a);
     const put = l => l.filter(Boolean).join(' ');
     let all = who + put([
-      stars(res.rank[0]) === 1 && `아직 한쪽이 두드러지기보다 여러 분야를 알아 가는 단계이며, 지금은 ${n(a)}에 조금 더 가깝습니다.`,
+      stars(res.rank[0]) === 1 && `아직 한쪽이 두드러지기보다 여러 분야를 알아 가는 단계이며, ${res.kind === 'a' ? `지금은 ${ABLE[a].n} 능력이 조금 앞서 있습니다.` : `지금은 ${n(a)}에 조금 더 가깝습니다.`}`,
       NATURE[a], TASK[a], `여기에 ${ADD[b]}이 더해져 ${PAIR[a + b] || PAIR[b + a]}`,
-      other.length === 2 ? `마음은 ${n(other[0])}과 ${n(other[1])}에도 끌리고 있어, 여러 작업을 폭넓게 경험해 보는 것이 좋습니다.`
+      other.length === 2 ? `마음은 ${n(other[0])}${wa(n(other[0]))} ${n(other[1])}에도 끌리고 있어, 여러 작업을 폭넓게 경험해 보는 것이 좋습니다.`
         : other.length === 1 ? `마음은 ${n(other[0])}에도 끌리고 있어, 두 분야를 함께 경험하면 진로를 정하는 데 도움이 됩니다.`
         : x || y ? '마음이 끌리는 방향도 같아서, 좋아하는 작업을 꾸준히 이어 가면 실력이 함께 자랄 수 있습니다.' : '',
       res.list.every(o => stars(o) === 3) ? '다섯 가지 능력이 고르게 좋으니, 서두르지 말고 여러 작업을 해 보며 자기 분야를 찾아가면 됩니다.'
