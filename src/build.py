@@ -3,9 +3,10 @@ import json,re,base64,io,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 from fontTools import subset
 from fontTools.ttLib import TTFont,TTCollection
-l=json.load(open('logo.json')); items=open('items.js').read()+open('draw-a.js').read()+open('items-a.js').read(); story=open('story.js').read()+open('story-a.js').read(); main=open('main.js').read().replace('__API__',open('api.txt').read().strip() if os.path.exists('api.txt') else '')
-sh=f'transform="translate({l["shift"]})"'
-lg=f'<g fill="#1E1614" fill-rule="evenodd">'+''.join(f'<path fill-rule="nonzero" d="{d}"/>' for d in l['jr'])+f'<path fill-rule="nonzero" {sh} d="{l["black"]}"/></g><path fill="#1D1DC4" fill-rule="evenodd" {sh} d="{l["blue"]}"/>'
+items=open('items.js').read()+open('draw-a.js').read()+open('items-a.js').read(); story=open('story.js').read()+open('story-a.js').read(); main=open('main.js').read().replace('__API__',open('api.txt').read().strip() if os.path.exists('api.txt') else '')
+def LG(f):                                                              # 로고: 디자인 웹 logo.json, 애니메이션 웹 logo-a.json
+    l=json.load(open(f,encoding='utf8')); sh=f'transform="translate({l["shift"]})"'
+    return l,f'<g fill="#1E1614" fill-rule="evenodd">'+''.join(f'<path fill-rule="nonzero" d="{d}"/>' for d in l['jr'])+f'<path fill-rule="nonzero" {sh} d="{l["black"]}"/></g><path fill="#1D1DC4" fill-rule="evenodd" {sh} d="{l["blue"]}"/>'
 chars=''.join(sorted(set(re.findall('[가-힣]',re.sub(r'//.*','',items+main)))|set('·')|set(map(chr,range(32,127)))))
 F={}; MORE={'chars':'','fonts':{}}
 IM=lambda ds:{os.path.splitext(p)[0]:f'data:image/{"webp" if p.endswith("webp") else "jpeg"};base64,'+base64.b64encode(open(d+p,'rb').read()).decode() for d in ds for p in sorted(os.listdir(d)) if '.' in p}
@@ -30,13 +31,13 @@ else:
     MORE=more; miss=sorted(set(need)-set(more['chars']))
     if miss: print('주의: 글꼴에 없는 글자(기기 글꼴로 보임):',''.join(miss))
 for site,name,tag,out,dirs in(('d','디자인','hifive-art-test','',('img/',)),('a','애니메이션','hifive-animation-test','animation/',('img/a/',))):
-    os.makedirs('../'+(out or '.'),exist_ok=True); I=IM(dirs); I.setdefault('ink',IM(('img/',))['ink'])
+    os.makedirs('../'+(out or '.'),exist_ok=True); l,lg=LG({'d':'logo.json','a':'logo-a.json'}[site]); I=IM(dirs); I.setdefault('ink',IM(('img/',))['ink'])
     js=f'''/* 중랑 하이파이브 미술학원 미술적성테스트 ({name})
    사용: 이 파일을 script로 불러온 뒤 <{tag}> 태그를 원하는 자리에 넣습니다.
    Shadow DOM 안에서만 그려지므로 홈페이지의 CSS·JS와 섞이지 않습니다. */
 (() => {{
   'use strict';
-  const LOGO = {{ w: {l['w']}, h: {l['h']}, g: {json.dumps(lg,ensure_ascii=False)} }};
+  const LOGO = {{ w: {l['w']}, h: {l['h']}, g: {json.dumps(lg,ensure_ascii=False)}, name: '{l['name']}' }};
   const FONT = {json.dumps(F)};
   const IMG = {json.dumps(I)};
   const MORE = {json.dumps(MORE['fonts'])}, RANGE = '{",".join("U+%X"%ord(x) for x in MORE['chars'])}';

@@ -73,7 +73,9 @@
   };
   const phone = (res, name, date) => {
     const [a, b] = res.top, able = phoneAble(res, 1232), [say, end] = talk(res, name, 20, able[1] + 32, 335, 14.5, 25), h = Math.ceil(end + 36); let s = R(0, 0, 375, h, W);
-    s += `<g transform="translate(20 22) scale(${138 / LOGO.w})">${LOGO.g}</g><g font-family="${FS}">${tx(355, 34, name || '', 15, { a: 'end', w: 700 })}${tx(355, 51, date, 11.5, { a: 'end' })}</g>`;
+    // 학교 이름이 길어 로고에 닿으면 두 줄로 나눈다
+    const room = 325 - 138 * LOGO.w / 1424, part = date.split('   '), two = part.length === 3 && [...date].reduce((n, c) => n + (/[가-힣]/.test(c) ? .93 : /[ .]/.test(c) ? .28 : .57), 0) * 11.5 > room;
+    s += `<g transform="translate(20 22) scale(${138 / 1424})">${LOGO.g}</g><g font-family="${FS}">${tx(355, two ? 28 : 34, name || '', fit(name || '-', 15, room), { a: 'end', w: 700 })}${two ? tx(355, 44, part[1], fit(part[1], 11.5, room), { a: 'end' }) + tx(355, 60, part[0] + '   ' + part[2], 11.5, { a: 'end' }) : tx(355, 51, date, 11.5, { a: 'end' })}</g>`;
     s += pic('a' + a, 20, 74, 335, 320, 'x-pic');
     s += `<g class="x-t">${star(28, 427, 8, U)}${tx(18, 480, M[a].n, fit(M[a].n, 46, 335), { w: 300 })}${tx(20, 512, M[a].a, 17, { w: 700 })}${tx(20, 538, M[a].j || '어울리는 분야  ' + fieldOf(res), 14, M[a].j ? {} : { f: U, w: 700 })}</g>`;
     s += `<g class="x-t2">${L('M20 566H355', HAIR, 1)}${pic('a' + b, 20, 586, 72, 92)}${star(116, 604, 6, U)}${tx(108, 639, M[b].n, 25, { w: 300 })}${tx(108, 664, M[b].a, 14)}</g>`;
@@ -89,7 +91,7 @@
   const sheet = (res, name, date, file) => {   // file: 1 = PDF(글꼴 포함), 2 = 인쇄
     const [a, b] = res.top, by = Object.fromEntries(res.list.map(o => [o.k, o]));
     let s = R(0, 0, 794, 1123, file ? '#FFFFFF' : W);
-    s += `<g transform="translate(48 42) scale(${220 / LOGO.w})">${LOGO.g}</g>`;
+    s += `<g transform="translate(48 42) scale(${220 / 1424})">${LOGO.g}</g>`;
     s += `<g font-family="${FS}">${tx(746, 60, name || '', 16, { a: 'end', w: 700 })}${tx(746, 80, date, 12, { a: 'end' })}</g>`;
     // 1·2순위
     s += pic('a' + a, 48, 118, 262, 300, 'x-pic');
@@ -114,7 +116,7 @@
   const body = (l, x, y, size, gap, f) => l.map((t, i) => tx(x, f1(y + i * gap), t, size, { f })).join('');
   const sheet2 = (res, name, date, file) => {
     let s = R(0, 0, 794, 1123, file ? '#FFFFFF' : W);
-    s += `<g transform="translate(48 42) scale(${220 / LOGO.w})">${LOGO.g}</g><g font-family="${FS}">${tx(746, 60, name || '', 16, { a: 'end', w: 700 })}${tx(746, 80, date, 12, { a: 'end' })}`;
+    s += `<g transform="translate(48 42) scale(${220 / 1424})">${LOGO.g}</g><g font-family="${FS}">${tx(746, 60, name || '', 16, { a: 'end', w: 700 })}${tx(746, 80, date, 12, { a: 'end' })}`;
     s += R(48, 116, 698, 40, U) + [['영역', 92], ['수준', 185], ['설명', 418], ['대표직업', 672]].map(([t, x]) => tx(x, 141, t, 14, { w: 700, a: 'middle', f: '#FFFFFF' })).join('');
     const H = 146; res.keys.forEach((k, i) => {
       const A = ABLE[k], n = stars(res.list[i]), y = 156 + i * H, mid = y + H / 2, l = lines(A.d + ' ' + A.say[n - 1], 12.5, 346);
@@ -271,7 +273,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--u);outline-offs
 @media(hover:hover){.pill:hover{background:var(--u);border-color:var(--u);color:var(--card)}.pill:hover svg{transform:translateX(8px)}}
 .start{--H:var(--h5-min,680px);--p:min(4.4cqw,calc(var(--H)*.06));position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
 .txt{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;width:59%;padding:var(--p) 0 var(--p) max(28px,4.4cqw);pointer-events:none}.txt>*{pointer-events:auto}
-.start .logo{width:min(230px,60cqw)}
+.start .logo{width:calc(min(230px,60cqw)*${LOGO.w / 1424})}
 .mid{margin:auto 0;padding:20px 0 calc(var(--H)*.035)}
 h1{font-size:clamp(52px,min(9.2cqw,calc(var(--H)*.132)),146px);line-height:1.14;font-weight:300;letter-spacing:-.055em;margin-left:-.05em}
 h1 span{display:block;overflow:hidden;padding-bottom:.06em}h1 b{display:block;font-weight:300}
@@ -286,7 +288,7 @@ h1 span{display:block;overflow:hidden;padding-bottom:.06em}h1 b{display:block;fo
 .f span{font-size:14px}.f input{height:clamp(44px,calc(var(--H)*.06),62px);border:0;background:none;font:500 16px ${FS};color:var(--k);border-radius:0;width:100%;outline:0}
 .f input:-webkit-autofill{-webkit-box-shadow:0 0 0 50px var(--bg) inset}
 .f.bad{border-color:#A3392B}.hint:empty{display:none}.hint{margin-top:6px;font-size:13px;color:#5F5750}.hint.bad{color:#A3392B}
-.two{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,calc(var(--H)*.05),48px)}@container (max-width:1080px){.two .go svg{display:none}}.go[disabled]{cursor:default;border-color:#A8A299;color:#6F6861}.go:not([disabled]){background:var(--u);border-color:var(--u);color:var(--card)}
+.two{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,calc(var(--H)*.05),48px)}.go[disabled]{cursor:default;border-color:#A8A299;color:#6F6861}.go:not([disabled]){background:var(--u);border-color:var(--u);color:var(--card)}
 .txt .roll{position:absolute;top:calc(var(--p) - 2px);right:0;height:44px;padding:0 4px;font-size:14px}
 @media(hover:hover){.go:not([disabled]):hover{background:var(--k);border-color:var(--k)}.roll:hover{color:var(--u)}}
 .adm{position:absolute;inset:0;z-index:5;background:var(--card);padding:clamp(20px,4.4cqw,60px);display:flex;flex-direction:column;gap:22px;overflow:auto}
@@ -299,7 +301,7 @@ h1 span{display:block;overflow:hidden;padding-bottom:.06em}h1 b{display:block;fo
 .tb input{width:20px;height:20px;display:block;accent-color:var(--u);cursor:pointer}.tb label{display:block;cursor:pointer}
 .tb{overflow-x:auto}.tb table{font-family:${FS};border-collapse:collapse;width:100%;min-width:640px;font-size:14px}.tb th,.tb td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid #DAD6CE;white-space:nowrap}.tb th{font-weight:700}.tb td{font-variant-numeric:tabular-nums}
 .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:clamp(16px,2.4cqw,30px) clamp(16px,3cqw,40px) clamp(12px,1.6cqw,18px)}
-.bar .logo{width:clamp(118px,14cqw,168px);justify-self:end}
+.bar .logo{width:calc(clamp(118px,14cqw,168px)*${LOGO.w / 1424});justify-self:end}
 .back{width:64px;height:36px;border:1px solid var(--k);border-radius:18px;display:grid;place-items:center;transition:opacity .4s,background .4s ${EASE},color .4s ${EASE}}
 .back svg{width:34px}.back[disabled]{opacity:0;pointer-events:none}
 @media(hover:hover){.back:hover{background:var(--k);color:var(--card)}}
@@ -332,19 +334,19 @@ h2{font-size:clamp(21px,2.7cqw,32px);line-height:1.35;font-weight:300;letter-spa
 @container (max-width:760px){
 .start{display:grid;grid-template-rows:38.2fr 61.8fr;min-height:var(--H)}
 .wall{grid-row:1;position:relative;inset:auto;contain:size;--g:8px;--c:calc((100cqw - 16px)/3)}.s{height:calc(var(--c)*1.32);border-radius:0}
-.txt{grid-row:2;width:100%;padding:calc(var(--H)*.028) 24px calc(var(--H)*.034)}.start .logo{width:min(178px,46cqw)}.txt .roll{top:calc(var(--H)*.028 - 7px);right:20px}
+.txt{grid-row:2;width:100%;padding:calc(var(--H)*.028) 24px calc(var(--H)*.034)}.start .logo{width:calc(min(178px,46cqw)*${LOGO.w / 1424})}.txt .roll{top:calc(var(--H)*.028 - 7px);right:20px}
 .mid{flex:1;margin:0;padding:calc(var(--H)*.03) 0 0;display:flex;flex-direction:column}
 h1{display:flex;gap:.2em;font-size:min(13.4cqw,64px,calc(var(--H)*.088));line-height:1.15}
 .go-w{margin-top:calc(var(--H)*.012);flex:1;display:flex;flex-direction:column}.form{max-width:none}.f{grid-template-columns:76px minmax(0,1fr)}.f span{font-size:15px}.f input{height:clamp(40px,calc(var(--H)*.066),60px)}
-.hint{margin-top:0}
-.two{flex-wrap:nowrap;gap:10px;margin-top:auto}.go{justify-content:center;flex:1 1 0;padding:0 6px;white-space:nowrap;font-size:min(16px,4.3cqw);height:clamp(50px,calc(var(--H)*.07),60px)}.adm{padding:20px}
+.hint{margin-top:0}.bar .logo{width:126px}
+.two{flex-wrap:nowrap;gap:10px;margin-top:auto}.go{justify-content:space-between;flex:1 1 0;height:clamp(50px,calc(var(--H)*.07),60px)}.adm{padding:20px}
 .q{justify-content:flex-start;padding-top:max(18px,calc((100svh - 730px)/2))}
 .opts{grid-template-columns:repeat(2,minmax(0,1fr));width:min(360px,100%,max(236px,calc(100svh - 396px)))}.o{aspect-ratio:1;padding:9%}.fl .o{aspect-ratio:auto;padding:0}
 .six{grid-template-columns:repeat(6,minmax(0,1fr));width:min(440px,100%,max(260px,calc((100svh - 190px)*.86)))}.six .o,.six.full .o{grid-column:span 2}.six .o{aspect-ratio:9/15}.six .o:nth-child(4){grid-column:2/span 2}
 .tools button{flex:1;padding:0 6px}.tools .prt{display:none}.a4{display:none}.mob{display:block}.res{padding:0 0 28px}.res .tools{order:2;padding:0 20px}.res .msg{order:3;padding:0 20px}.paper{width:100%}}
 ${MOTION}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}`;
-  const logo = `<svg viewBox="0 0 ${LOGO.w} ${LOGO.h}" role="img" aria-label="중랑 Hi5 미술학원">${LOGO.g}</svg>`;
+  const logo = `<svg viewBox="0 0 ${LOGO.w} ${LOGO.h}" role="img" aria-label="${LOGO.name}">${LOGO.g}</svg>`;
   const far = '<svg viewBox="0 0 64 12" aria-hidden="true"><path d="M0 6H63M58 1l5 5l-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
   const near = '<svg viewBox="0 0 34 12" aria-hidden="true"><path d="M34 6H1M6 1l-5 5l5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
 
@@ -417,7 +419,7 @@ ${MOTION}
       const p4 = ps(R(0, 0, 100, 200, K) + seq(50, i => { const x = i % 5, y = Math.floor(i / 5); return C(10 + x * 20, 10 + y * 20, f1(1.6 + 7.6 * Math.abs(Math.sin((x + y) * .42))), y === 6 && x === 3 ? Y : W); }));
       const cols = SITE === 'a' ? [[im('aH'), im('ink'), im('tT'), p4, im('aG')], [im('aT'), p2, im('aA'), im('tG'), p3], [im('tH'), im('aE'), p1, im('tA'), im('tE')]]
         : [[im('ink'), im('d1'), im('aI'), p1, im('tS'), im('d4'), im('aC')], [im('aF'), im('d2'), p2, im('still'), im('d3'), im('tV'), p3], [im('aS'), p4, im('d5'), im('tI'), im('tF'), im('aV'), im('tC')]];
-      this.view.innerHTML = `<div class="start"><div class="txt"><div class="logo">${logo}</div><button class="roll">명단</button><div class="mid"><h1 aria-label="미술 적성테스트"><span><b>미술</b></span><span><b>적성테스트</b></span></h1><form class="go-w" novalidate><div class="form">${fld('name', '이름', 'maxlength="12" autocomplete="name"')}${fld('school', '학교', 'maxlength="20" autocomplete="off"')}${fld('tel', '전화번호', 'type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national"')}</div><div class="hint" role="status"></div><div class="two"><button type="button" class="pill go" disabled>${SET[SITE].n} 시작 ${far}</button></div></form></div></div>
+      this.view.innerHTML = `<div class="start"><div class="txt"><div class="logo">${logo}</div><button class="roll">명단</button><div class="mid"><h1 aria-label="미술 적성테스트"><span><b>미술</b></span><span><b>적성테스트</b></span></h1><form class="go-w" novalidate><div class="form">${fld('name', '이름', 'maxlength="12" autocomplete="name"')}${fld('school', '학교', 'maxlength="20" autocomplete="off"')}${fld('tel', '전화번호', 'type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national"')}</div><div class="hint" role="status"></div><div class="two"><button type="button" class="pill go" disabled>시작 ${far}</button></div></form></div></div>
 <div class="wall" aria-hidden="true"><div class="tilt">${cols.map((c, i) => `<div class="col" style="animation-duration:${[84, 104, 78][i]}s;animation-delay:-${[21, 47, 8][i]}s">${c.join('')}${c.join('')}</div>`).join('')}</div></div></div>`;
       // 위에 있는 것부터 차례로 내려온다
       const d0 = first ? 1150 : 350;

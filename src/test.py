@@ -18,7 +18,7 @@ with sync_playwright() as p:
         g.route('**://script.google.com/**',lambda r:r.fulfill(status=200,content_type='application/json',body='{"ok":true,"list":[]}'))
         g.goto(P[T]); t=g.locator(TAG[T]); g.wait_for_timeout(2500)
         gold=t.evaluate("e=>{const q=s=>e.shadowRoot.querySelector(s).getBoundingClientRect(),a=q('.wall'),s=q('.start');return innerWidth>760?a.left/s.width:1-a.height/s.height}")
-        go=t.locator('.go'); assert go.count()==1 and go.is_disabled() and go.inner_text().strip()==KIND+' 시작'; assert t.evaluate("e=>[...e.shadowRoot.querySelectorAll('.wall img')].every(x=>x.naturalWidth)")
+        go=t.locator('.go'); assert go.count()==1 and go.is_disabled() and go.inner_text().strip()=='시작'; assert t.evaluate("e=>[...e.shadowRoot.querySelectorAll('.wall img')].every(x=>x.naturalWidth)")
         assert t.locator('h1').get_attribute('aria-label')=='미술 적성테스트'
         t.locator('#name').fill('예시'); t.locator('#school').fill('예시고'); assert go.is_disabled(); t.locator('#tel').fill('010-0000-0000')
         assert t.locator('.ck').count()==0; go.click()
