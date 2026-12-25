@@ -203,7 +203,7 @@ gl_FragColor=vec4(col,1);}`;
 
   /* ───────── 명단 ─────────
      API가 있으면 학원 구글 시트로 모으고, 없으면 이 기기에만 저장 */
-  const API = '__API__';
+  const API = '__API__', SITE = '__SITE__';                              // SITE: d 디자인 웹, a 애니메이션 웹. build.py 가 넣는다
   const call = async b => { const c = window.AbortController && new AbortController(), t = c && setTimeout(() => c.abort(), 25000); try { return await (await fetch(API, { method: 'POST', body: JSON.stringify(b), signal: c ? c.signal : undefined })).json(); } finally { clearTimeout(t); } };
   const Book = {
     get(k, d) { try { return JSON.parse(localStorage.getItem('hifive-art-' + k)) || d; } catch (e) { return d; } },
@@ -226,13 +226,14 @@ gl_FragColor=vec4(col,1);}`;
     hash(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let n = 0; n < 2000; n++) for (const c of 'h5' + s) { const k = c.charCodeAt(0); a = Math.imul(a ^ k, 2654435761); b = Math.imul(b ^ k, 1597334677); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); },
     csv(l) {
       const q = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-      const all = [...KEYS, ...AKEYS];
-      return '\ufeff' + [['날짜', '분야', '이름', '학교', '전화번호', '1순위', '2순위', ...all.map(k => M[k].n)], ...l.map(x => { const r = redo(x); return [x.at, SET[kindOf(x)].n, x.name, x.school, x.tel, ...(r ? [...r.top.map(k => M[k].n), ...all.map(k => (r.list.find(o => o.k === k) || {}).score)] : [])]; })].map(l => l.map(q).join(',')).join('\r\n');
+      const all = SET[SITE].keys;
+      return '\ufeff' + [['날짜', '이름', '학교', '전화번호', '1순위', '2순위', ...all.map(k => M[k].n)], ...l.map(x => { const r = redo(x); return [x.at, x.name, x.school, x.tel, ...(r ? [...r.top.map(k => M[k].n), ...all.map(k => (r.list.find(o => o.k === k) || {}).score)] : [])]; })].map(l => l.map(q).join(',')).join('\r\n');
     },
   };
   /* 저장된 답안 → 결과 */
   // 어느 테스트인지: 답안 끝의 'a', 아직 푸는 중이면 1순위 칸의 표시로 안다. 둘 다 없으면 디자인
   const DOING = '애니메이션 진행 중', isA = a => Array.isArray(a) && a.length === 13 && a[12] === 'a';
+  const mineOnly = l => l.filter(x => kindOf(x) === SITE);                 // 시트는 하나지만 명단에는 이 웹의 학생만 보인다
   const kindOf = x => x.kind || (isA(x.ans) || (x.top && x.top[0] === DOING) ? 'a' : 'd');
   // 회화과가 있던 때(14문항)의 기록은 회화 문제와 회화 그림을 빼고 다시 센다
   const OLD = ['FVCPIS', 'SPIVFC'], trim = a => a.length !== 14 ? a : a.filter((v, i) => i !== 5 && i !== 11).map((v, i) => i < 10 || !Array.isArray(v) ? v : [items[i].keys.indexOf(OLD[i - 10][v[0]]), v[1]]);
@@ -414,8 +415,9 @@ ${MOTION}
       const p2 = ps(R(0, 0, 100, 200, U) + seq(9, i => `<circle cx="100" cy="200" r="${172 - i * 19}" fill="${[W, U][i % 2]}"/>`) + C(27, 32, 13, Y));
       const p3 = ps(R(0, 0, 100, 200, Y) + seq(11, i => `<path d="M-10 ${i * 20 - 6}q15 -14 30 0t30 0t30 0t30 0" fill="none" stroke="${i % 3 === 1 ? U : K}" stroke-width="8"/>`));
       const p4 = ps(R(0, 0, 100, 200, K) + seq(50, i => { const x = i % 5, y = Math.floor(i / 5); return C(10 + x * 20, 10 + y * 20, f1(1.6 + 7.6 * Math.abs(Math.sin((x + y) * .42))), y === 6 && x === 3 ? Y : W); }));
-      const cols = [[im('ink'), im('d1'), im('aI'), p1, im('tS'), im('d4'), im('aG'), im('aC')], [im('aF'), im('d2'), p2, im('still'), im('d3'), im('tV'), im('tE'), p3], [im('aS'), p4, im('d5'), im('tI'), im('aA'), im('tF'), im('aV'), im('tC')]];
-      this.view.innerHTML = `<div class="start"><div class="txt"><div class="logo">${logo}</div><button class="roll">명단</button><div class="mid"><h1 aria-label="미술 적성테스트"><span><b>미술</b></span><span><b>적성테스트</b></span></h1><form class="go-w" novalidate><div class="form">${fld('name', '이름', 'maxlength="12" autocomplete="name"')}${fld('school', '학교', 'maxlength="20" autocomplete="off"')}${fld('tel', '전화번호', 'type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national"')}</div><div class="hint" role="status"></div><div class="two"><button type="button" class="pill go" data-k="d" disabled>디자인 시작 ${far}</button><button type="button" class="pill go" data-k="a" disabled>애니메이션 시작 ${far}</button></div></form></div></div>
+      const cols = SITE === 'a' ? [[im('aH'), im('ink'), im('tT'), p4, im('aG')], [im('aT'), p2, im('aA'), im('tG'), p3], [im('tH'), im('aE'), p1, im('tA'), im('tE')]]
+        : [[im('ink'), im('d1'), im('aI'), p1, im('tS'), im('d4'), im('aC')], [im('aF'), im('d2'), p2, im('still'), im('d3'), im('tV'), p3], [im('aS'), p4, im('d5'), im('tI'), im('tF'), im('aV'), im('tC')]];
+      this.view.innerHTML = `<div class="start"><div class="txt"><div class="logo">${logo}</div><button class="roll">명단</button><div class="mid"><h1 aria-label="미술 적성테스트"><span><b>미술</b></span><span><b>적성테스트</b></span></h1><form class="go-w" novalidate><div class="form">${fld('name', '이름', 'maxlength="12" autocomplete="name"')}${fld('school', '학교', 'maxlength="20" autocomplete="off"')}${fld('tel', '전화번호', 'type="tel" inputmode="numeric" maxlength="13" autocomplete="tel-national"')}</div><div class="hint" role="status"></div><div class="two"><button type="button" class="pill go" disabled>${SET[SITE].n} 시작 ${far}</button></div></form></div></div>
 <div class="wall" aria-hidden="true"><div class="tilt">${cols.map((c, i) => `<div class="col" style="animation-duration:${[84, 104, 78][i]}s;animation-delay:-${[21, 47, 8][i]}s">${c.join('')}${c.join('')}</div>`).join('')}</div></div></div>`;
       // 위에 있는 것부터 차례로 내려온다
       const d0 = first ? 1150 : 350;
@@ -424,22 +426,22 @@ ${MOTION}
       [...this.view.querySelectorAll('.f'), this.$('.two')].forEach((b, j) => move(b, [{ opacity: 0, transform: 'translateY(-22px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: d0 + 480 + j * 110 }));
       move(this.$('.tilt'), [{ transform: 'translateY(-260px)' }, { transform: 'none' }], { duration: 2600, delay: d0 - 250 });
 
-      const F = Object.fromEntries([...this.view.querySelectorAll('.f input')].map(x => [x.id, x])), go = [...this.view.querySelectorAll('.go')], hint = this.$('.hint'), base = '';
-      const val = () => ({ name: F.name.value.trim(), school: F.school.value.trim(), tel: telFmt(F.tel.value) }), ok = v => !!(v.name && v.school && telOk(v.tel)), chk = () => { const no = !ok(val()); go.forEach(b => { b.disabled = no; }); };
+      const F = Object.fromEntries([...this.view.querySelectorAll('.f input')].map(x => [x.id, x])), go = this.$('.go'), hint = this.$('.hint'), base = '';
+      const val = () => ({ name: F.name.value.trim(), school: F.school.value.trim(), tel: telFmt(F.tel.value) }), ok = v => !!(v.name && v.school && telOk(v.tel)), chk = () => { go.disabled = !ok(val()); };
       const say = bad => { hint.textContent = bad ? '전화번호를 끝까지 적어 주세요' : base; hint.classList.toggle('bad', bad); F.tel.parentNode.classList.toggle('bad', bad); };
       say(false);
       this.view.querySelectorAll('.f input').forEach(x => ['input', 'change'].forEach(t => x.addEventListener(t, () => { if (x === F.tel) { const end = x.selectionStart === x.value.length, t = telFmt(x.value); if (end && t !== x.value) x.value = t; if (telOk(x.value)) say(false); } chk(); })));
       F.tel.addEventListener('blur', () => { if (F.tel.value) { F.tel.value = telFmt(F.tel.value); say(!telOk(F.tel.value)); chk(); } });
       this.$('.go-w').onsubmit = e => e.preventDefault();
-      this.$('.form').addEventListener('keydown', e => { if (e.key === 'Enter') { chk(); if (!go[0].disabled) go[0].focus(); } });   // 엔터만으로 시작하지 않고, 어느 테스트인지 고르게 한다
-      const begin = kind => {
+      this.$('.form').addEventListener('keydown', e => { if (e.key === 'Enter') { chk(); if (!go.disabled) go.focus(); } });
+      const begin = () => {
         const v = val(); if (!ok(v) || this.busy) return;
-        this.kind = kind; this.items = SET[kind].items;
+        const kind = this.kind = SITE; this.items = SET[kind].items;
         this.who = { kind, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 10), at: stamp(), ...v, agree: '화면 동의 없음', ans: null, ...(kind === 'a' ? { top: [DOING] } : {}) };
         Book.put(this.who); if (this.shadowRoot.activeElement) this.shadowRoot.activeElement.blur();
         this.veil(() => this.quiz());
       };
-      go.forEach(b => { b.onclick = () => begin(b.dataset.k); });
+      go.onclick = begin;
       this.$('.roll').onclick = () => { if (!this.busy) this.admin(); };
     }
     /* 명단: 비밀번호 → 목록 → 학생별 A4 결과지 */
@@ -461,11 +463,11 @@ ${MOTION}
       const table = (head, rows) => `<div class="tb"><table><thead><tr>${head.map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
       const list = l => {
         back = close; const done = l.filter(redo);
-        box.innerHTML = `${top(`명단 ${l.length}명`)}<div class="btns">${hosted ? '' : `<button class="main all" ${done.length ? '' : 'disabled'}>결과지 모두 인쇄</button>`}<button class="sv" ${l.length ? '' : 'disabled'}>엑셀로 저장</button><button class="del" ${l.length ? '' : 'disabled'}>삭제</button></div><div class="hint" role="status"></div>${l.length ? `<div class="tb"><table><thead><tr>${['이름', '분야', '결과', '1순위', '2순위', '학교', '전화번호', '날짜'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map((x, i) => { const r = redo(x), td = v => `<td>${esc(v == null ? '' : v)}</td>`; return `<tr ${r ? `tabindex="0" data-i="${i}"` : ''}>${td(x.name)}${td(SET[kindOf(x)].n)}<td class="${r ? 'see' : ''}">${r ? '결과지 보기' : '진행 중'}</td>${[r ? M[r.top[0]].n : '', r ? M[r.top[1]].n : '', x.school, x.tel, x.at].map(td).join('')}</tr>`; }).join('')}</tbody></table></div>` : '<p>테스트를 시작한 학생이 여기에 모입니다</p>'}`;
+        box.innerHTML = `${top(`${SET[SITE].n} 명단 ${l.length}명`)}<div class="btns">${hosted ? '' : `<button class="main all" ${done.length ? '' : 'disabled'}>결과지 모두 인쇄</button>`}<button class="sv" ${l.length ? '' : 'disabled'}>엑셀로 저장</button><button class="del" ${l.length ? '' : 'disabled'}>삭제</button></div><div class="hint" role="status"></div>${l.length ? `<div class="tb"><table><thead><tr>${['이름', '결과', '1순위', '2순위', '학교', '전화번호', '날짜'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map((x, i) => { const r = redo(x), td = v => `<td>${esc(v == null ? '' : v)}</td>`; return `<tr ${r ? `tabindex="0" data-i="${i}"` : ''}>${td(x.name)}<td class="${r ? 'see' : ''}">${r ? '결과지 보기' : '진행 중'}</td>${[r ? M[r.top[0]].n : '', r ? M[r.top[1]].n : '', x.school, x.tel, x.at].map(td).join('')}</tr>`; }).join('')}</tbody></table></div>` : '<p>테스트를 시작한 학생이 여기에 모입니다</p>'}`;
         q('.x').onclick = close; q('.x').focus();
         box.querySelectorAll('tr[data-i]').forEach(t => { const f = () => one(l[+t.dataset.i], l); t.onclick = f; t.onkeydown = e => { if (e.key === 'Enter') f(); }; });
-        if (q('.all')) q('.all').onclick = () => print(done.flatMap(x => both(redo(x), x.name, sub(x), 2)), '중랑하이파이브_미술적성테스트_결과지');
-        q('.sv').onclick = async () => { try { await give(new Blob([Book.csv(l)], { type: 'text/csv;charset=utf-8' }), `중랑하이파이브_명단_${stamp().slice(0, 10).replace(/\./g, '')}.csv`); } catch (e) { q('.hint').textContent = fail; } };
+        if (q('.all')) q('.all').onclick = () => print(done.flatMap(x => both(redo(x), x.name, sub(x), 2)), `중랑하이파이브_미술적성테스트_${SET[SITE].n}_결과지`);
+        q('.sv').onclick = async () => { try { await give(new Blob([Book.csv(l)], { type: 'text/csv;charset=utf-8' }), `중랑하이파이브_${SET[SITE].n}_명단_${stamp().slice(0, 10).replace(/\./g, '')}.csv`); } catch (e) { q('.hint').textContent = fail; } };
         q('.del').onclick = () => gate('명단 삭제', '확인', pick, () => list(l));
       };
       // 비밀번호 → go(명단, 비밀번호). 삭제 화면에 들어갈 때도 같은 비밀번호를 다시 묻는다
@@ -475,11 +477,11 @@ ${MOTION}
         box.innerHTML = `${top(title, out ? '명단으로' : '닫기')}<form novalidate><label class="f"><input type="password" maxlength="40" autocomplete="off" aria-label="비밀번호" placeholder="${pin ? '비밀번호' : '새 비밀번호 (4자리 이상)'}"></label><button>${pin ? label : '비밀번호 만들기'}</button><div class="hint" role="status"></div></form>`;
         q('.x').onclick = back; const form = q('form'); q('input').focus({ preventScroll: true });
         form.onsubmit = async e => {
-          e.preventDefault(); const v = q('input').value, h = q('.hint'), b = q('form button'), mine = () => go(Book.list().slice().reverse(), v); h.classList.add('bad');
+          e.preventDefault(); const v = q('input').value, h = q('.hint'), b = q('form button'), mine = () => go(mineOnly(Book.list()).reverse(), v); h.classList.add('bad');
           if (API) {
             if (!v || b.disabled) return; b.disabled = true; b.textContent = '불러오는 중'; h.textContent = '';
             let o; try { o = await call({ a: 'list', pin: v }); } catch (x) { o = { e: 'net' }; }
-            if (!form.isConnected) return; if (o.ok) return go(o.list, v);
+            if (!form.isConnected) return; if (o.ok) return go(mineOnly(o.list), v);
             b.disabled = false; b.textContent = label; q('input').value = ''; h.textContent = WHY[o.e] || WHY.net; return;
           }
           if (!pin) { if (v.length < 4) { h.textContent = '4자리 이상 적어 주세요'; return; } if (!Book.set('pin', Book.hash(v))) { h.textContent = '이 브라우저에서는 명단을 저장할 수 없습니다'; return; } return mine(); }
@@ -490,7 +492,7 @@ ${MOTION}
       // 삭제 화면: 학생을 고르고, 한 번 더 눌러야 지워진다
       const pick = (l, pin) => {
         back = () => list(l);
-        box.innerHTML = `${top('명단 삭제', '명단으로')}<div class="btns"><button class="main rm" disabled>삭제</button><button class="every" ${l.length ? '' : 'disabled'}>모두 선택</button></div><div class="hint" role="status"></div>${table(['', '이름', '분야', '학교', '전화번호', '날짜'], l.map((x, i) => `<tr><td><input type="checkbox" id="rm${i}" aria-label="${esc(x.name)}"></td>${[x.name, SET[kindOf(x)].n, x.school, x.tel, x.at].map(v => `<td><label for="rm${i}">${esc(v == null ? '' : v)}</label></td>`).join('')}</tr>`))}`;
+        box.innerHTML = `${top('명단 삭제', '명단으로')}<div class="btns"><button class="main rm" disabled>삭제</button><button class="every" ${l.length ? '' : 'disabled'}>모두 선택</button></div><div class="hint" role="status"></div>${table(['', '이름', '학교', '전화번호', '날짜'], l.map((x, i) => `<tr><td><input type="checkbox" id="rm${i}" aria-label="${esc(x.name)}"></td>${[x.name, x.school, x.tel, x.at].map(v => `<td><label for="rm${i}">${esc(v == null ? '' : v)}</label></td>`).join('')}</tr>`))}`;
         q('.x').onclick = back; q('.x').focus();
         const c = [...box.querySelectorAll('.tb input')], rm = q('.rm'), h = q('.hint'); let sure = false;
         const n = () => c.filter(x => x.checked).length, show = () => { sure = false; const k = n(); rm.disabled = !k; rm.textContent = k ? `${k}명 삭제` : '삭제'; h.textContent = ''; h.classList.remove('bad'); };
@@ -558,4 +560,4 @@ ${MOTION}
       this.top();
     }
   }
-  if (!customElements.get('hifive-art-test')) customElements.define('hifive-art-test', HifiveArtTest);
+  if (!customElements.get('__TAG__')) customElements.define('__TAG__', HifiveArtTest);
